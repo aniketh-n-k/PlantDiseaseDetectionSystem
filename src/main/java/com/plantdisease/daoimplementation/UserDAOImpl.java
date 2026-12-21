@@ -17,13 +17,15 @@ public class UserDAOImpl implements UserDAO {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
+            String normalizedEmail = user.getEmail().trim().toLowerCase();
+            String assignedRole = User.PRIMARY_ADMIN_EMAIL.equalsIgnoreCase(normalizedEmail) ? "ADMIN" : "USER";
             ps.setString(1, user.getName());
-            ps.setString(2, user.getEmail().trim().toLowerCase());
+            ps.setString(2, normalizedEmail);
             // Store SHA-256 hashed password
             ps.setString(3, PasswordUtil.hashPassword(user.getPassword()));
             ps.setString(4, user.getPhone());
             ps.setString(5, user.getAddress());
-            ps.setString(6, user.getRole() != null ? user.getRole() : "USER");
+            ps.setString(6, assignedRole);
 
             int rows = ps.executeUpdate();
             return rows > 0;
@@ -45,7 +47,13 @@ public class UserDAOImpl implements UserDAO {
                     String storedHash = rs.getString("password");
                     // Verify hashed password
                     if (PasswordUtil.checkPassword(password, storedHash)) {
-                        return mapRowToUser(rs);
+                        User user = mapRowToUser(rs);
+                        String expectedRole = User.PRIMARY_ADMIN_EMAIL.equalsIgnoreCase(user.getEmail()) ? "ADMIN" : "USER";
+                        if (!expectedRole.equalsIgnoreCase(user.getRole())) {
+                            updateUserRole(user.getUserId(), expectedRole);
+                            user.setRole(expectedRole);
+                        }
+                        return user;
                     }
                 }
             }

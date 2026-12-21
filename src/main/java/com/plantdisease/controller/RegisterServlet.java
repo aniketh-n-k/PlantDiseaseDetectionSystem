@@ -84,7 +84,7 @@ public class RegisterServlet extends HttpServlet {
         user.setPassword(password); // Will be hashed inside UserDAOImpl
         user.setPhone(phone != null ? phone.trim() : "");
         user.setAddress(address != null ? address.trim() : "");
-        user.setRole("USER");
+        user.setRole(User.PRIMARY_ADMIN_EMAIL.equalsIgnoreCase(user.getEmail()) ? "ADMIN" : "USER");
 
         boolean success = userDAO.registerUser(user);
         if (success) {
