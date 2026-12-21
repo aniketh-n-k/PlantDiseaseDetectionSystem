@@ -1,0 +1,21 @@
+# Build outputs & compiled artifacts
+target/
+*.war
+*.class
+src/main/webapp/WEB-INF/classes/
+
+# Python environment & model weights (cloud uses requirements-cloud.txt)
+ai_module/venv/
+ai_module/__pycache__/
+ai_module/*.keras
+*.pyc
+
+# Runtime user uploads & local DB dumps
+src/main/webapp/uploads/
+database/cloud_import.sql
+
+# Local Windows helper scripts & logs
+start-public-website.ps1
+*.log
+.DS_Store
+Thumbs.db
