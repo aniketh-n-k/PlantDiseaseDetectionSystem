@@ -105,19 +105,30 @@ public class ChatServlet extends HttpServlet {
         }
 
         List<DiseaseInfo> all = diseaseDAO.getAllDiseases();
-        String searchText = q;
+        String searchText = q.replace("paddy", "rice").replace("areca", "arecanut");
         if (contextDisease != null && !contextDisease.isEmpty()
                 && (q.contains("this") || q.contains("it") || q.contains("treat") || q.contains("symptom") || q.contains("prevent"))) {
-            searchText = q + " " + contextDisease.toLowerCase() + " " + (contextCrop != null ? contextCrop.toLowerCase() : "");
+            searchText = searchText + " " + contextDisease.toLowerCase() + " " + (contextCrop != null ? contextCrop.toLowerCase() : "");
+        }
+
+        String explicitCrop = null;
+        for (String cName : new String[]{"rice", "arecanut", "coffee", "black pepper", "pepper bell", "tomato", "potato", "corn"}) {
+            if (searchText.contains(cName)) {
+                explicitCrop = cName;
+                break;
+            }
         }
 
         DiseaseInfo best = null;
         int bestScore = 0;
         for (DiseaseInfo d : all) {
+            String cName = d.getCropName().toLowerCase();
+            if (explicitCrop != null && !cName.contains(explicitCrop)) {
+                continue;
+            }
             int score = 0;
             String dName = d.getDiseaseName().toLowerCase();
-            String cName = d.getCropName().toLowerCase();
-            if (searchText.contains(cName)) score += 2;
+            if (searchText.contains(cName)) score += 3;
             for (String token : dName.split("[\\s()]+")) {
                 if (token.length() > 3 && searchText.contains(token)) {
                     score += 2;

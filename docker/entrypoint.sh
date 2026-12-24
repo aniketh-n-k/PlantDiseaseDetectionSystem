@@ -24,7 +24,7 @@ if [ -n "${HOST}" ] && [ -f "/app/database/schema.sql" ]; then
 fi
 
 echo "[Entrypoint] Starting Python AI Service on 127.0.0.1:5000..."
-/opt/venv/bin/gunicorn --chdir /app/ai_module --bind 127.0.0.1:5000 --workers 2 --timeout 30 app:app &
+/opt/venv/bin/gunicorn --chdir /app/ai_module --bind 127.0.0.1:5000 --workers 2 --threads 8 --worker-class gthread --timeout 30 app:app &
 
 echo "[Entrypoint] Starting Apache Tomcat 10.1..."
 exec /usr/local/tomcat/bin/catalina.sh run

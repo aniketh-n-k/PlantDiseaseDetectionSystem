@@ -132,8 +132,9 @@ public class DetectDiseaseServlet extends HttpServlet {
             return;
         }
 
-        // Send to Python AI prediction service
-        PredictionResult prediction = PythonClient.predictDisease(savedImageFile);
+        // Send to Python AI prediction service (with optional farmer-selected crop type)
+        String cropHint = request.getParameter("cropHint");
+        PredictionResult prediction = PythonClient.predictDisease(savedImageFile, cropHint);
 
         if (!prediction.isSuccess()) {
             request.setAttribute("error", prediction.getErrorMessage());

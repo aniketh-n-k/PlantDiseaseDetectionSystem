@@ -587,12 +587,12 @@ document.addEventListener("DOMContentLoaded", function () {
             bubble.className = "chat-bubble";
             innerWrap.appendChild(bubble);
 
-            if (streamEffect && text && text.length > 20) {
+            if (streamEffect && text && text.length > 40) {
                 const words = text.split(/(\s+)/);
                 let idx = 0;
                 let partial = "";
                 const timer = setInterval(function () {
-                    const step = Math.min(idx + 6, words.length);
+                    const step = Math.min(idx + 14, words.length);
                     while (idx < step) {
                         partial += words[idx++];
                     }
@@ -601,7 +601,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     if (idx >= words.length) {
                         clearInterval(timer);
                     }
-                }, 18);
+                }, 6);
             } else {
                 bubble.innerHTML = renderChatMarkdown(text);
             }

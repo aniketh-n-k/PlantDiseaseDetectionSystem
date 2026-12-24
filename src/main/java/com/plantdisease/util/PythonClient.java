@@ -27,6 +27,16 @@ public class PythonClient {
      * @return PredictionResult containing crop, disease, confidence, and status
      */
     public static PredictionResult predictDisease(File imageFile) {
+        return predictDisease(imageFile, null);
+    }
+
+    /**
+     * Sends the uploaded image file and optional crop selection to the Python prediction micro-service.
+     * @param imageFile The saved leaf image file on disk
+     * @param cropHint Optional crop selected by the user (e.g. "Rice", "Arecanut", or "auto")
+     * @return PredictionResult containing crop, disease, confidence, and status
+     */
+    public static PredictionResult predictDisease(File imageFile, String cropHint) {
         String serviceUrl = resolvePredictUrl();
 
         if (imageFile == null || !imageFile.exists()) {
@@ -51,9 +61,17 @@ public class PythonClient {
             connection.setRequestProperty("User-Agent", "PlantDisease-JavaBackend/1.0");
             connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
 
-            // Write multipart body directly as UTF-8 bytes + raw image bytes
+            // Write optional crop hint + raw image bytes
             try (OutputStream outputStream = connection.getOutputStream();
                  FileInputStream fileInputStream = new FileInputStream(imageFile)) {
+
+                if (cropHint != null && !cropHint.trim().isEmpty() && !"auto".equalsIgnoreCase(cropHint.trim())) {
+                    String cropField = twoHyphens + boundary + lineEnd
+                            + "Content-Disposition: form-data; name=\"crop\"" + lineEnd
+                            + lineEnd
+                            + cropHint.trim() + lineEnd;
+                    outputStream.write(cropField.getBytes(StandardCharsets.UTF_8));
+                }
 
                 String partHeader = twoHyphens + boundary + lineEnd
                         + "Content-Disposition: form-data; name=\"file\"; filename=\"" + imageFile.getName() + "\"" + lineEnd

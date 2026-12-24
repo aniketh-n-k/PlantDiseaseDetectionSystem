@@ -51,6 +51,23 @@
                     <input type="file" id="mobileCameraInput" accept="image/*" capture="environment" style="display: none;">
                     <input type="hidden" id="scanSource" name="scanSource" value="FILE_UPLOAD">
 
+                    <div style="text-align: left; margin-bottom: 16px;">
+                        <label class="form-label" for="cropHint" style="font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; display: block;">
+                            🌾 Select Plant / Crop Type (Recommended for Accurate Diagnosis)
+                        </label>
+                        <select id="cropHint" name="cropHint" class="form-control" style="font-weight: 600;">
+                            <option value="auto">🤖 Auto-Detect Crop from Leaf Image</option>
+                            <option value="Rice">🌾 Rice / Paddy (ಭತ್ತ)</option>
+                            <option value="Arecanut">🌴 Arecanut (ಅಡಿಕೆ)</option>
+                            <option value="Coffee">☕ Coffee (ಕಾಫಿ)</option>
+                            <option value="Black Pepper">🌿 Black Pepper (ಕಾಳುಮೆಣಸು)</option>
+                            <option value="Tomato">🍅 Tomato (ಟೊಮೆಟೊ)</option>
+                            <option value="Potato">🥔 Potato (ಆಲೂಗಡ್ಡೆ)</option>
+                            <option value="Pepper Bell">🫑 Pepper Bell (ದೊಣ್ಣೆ ಮೆಣಸಿನಕಾಯಿ)</option>
+                            <option value="Corn (Maize)">🌽 Corn / Maize (ಮೆಕ್ಕೆಜೋಳ)</option>
+                        </select>
+                    </div>
+
                     <% if (currentUser == null) { %>
                         <div class="guest-info-banner">
                             <div>
