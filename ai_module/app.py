@@ -18,6 +18,12 @@ from PIL import Image
 from flask import Flask, request, jsonify, send_file
 
 app = Flask(__name__)
+app.config["JSON_AS_ASCII"] = False
+if hasattr(app, "json"):
+    try:
+        app.json.ensure_ascii = False
+    except Exception:
+        pass
 
 # Base Paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))

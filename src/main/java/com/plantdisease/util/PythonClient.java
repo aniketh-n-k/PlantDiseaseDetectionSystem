@@ -155,12 +155,32 @@ public class PythonClient {
         }
     }
 
+    /**
+     * Iterative O(n) JSON string extractor (safe against regex StackOverflowError on long Unicode/Kannada replies).
+     */
     public static String extractJsonString(String json, String key) {
-        if (json == null) return null;
-        Pattern pattern = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
-        Matcher matcher = pattern.matcher(json);
-        if (matcher.find()) {
-            return unescapeJson(matcher.group(1));
+        if (json == null || key == null) return null;
+        Pattern keyPattern = Pattern.compile("\"" + Pattern.quote(key) + "\"\\s*:\\s*\"");
+        Matcher matcher = keyPattern.matcher(json);
+        if (!matcher.find()) {
+            return null;
+        }
+        int start = matcher.end();
+        StringBuilder raw = new StringBuilder();
+        boolean escaped = false;
+        for (int i = start; i < json.length(); i++) {
+            char c = json.charAt(i);
+            if (escaped) {
+                raw.append(c);
+                escaped = false;
+            } else if (c == '\\') {
+                raw.append(c);
+                escaped = true;
+            } else if (c == '"') {
+                return unescapeJson(raw.toString());
+            } else {
+                raw.append(c);
+            }
         }
         return null;
     }
