@@ -17,8 +17,8 @@ def build_cnn_model(img_height=128, img_width=128, num_classes=24):
     tailored for plant leaf disease feature extraction and classification.
     """
     try:
-        import tensorflow as tf
-        from tensorflow.keras import layers, models
+        import tensorflow as tf  # type: ignore
+        from tensorflow.keras import layers, models  # type: ignore
     except ImportError:
         print("[ERROR] TensorFlow is not installed. Please run: pip install tensorflow")
         return None
@@ -64,33 +64,51 @@ def build_cnn_model(img_height=128, img_width=128, num_classes=24):
 
 def train(data_dir="dataset", epochs=15, batch_size=32, save_path="plant_disease_model.keras"):
     """
-    Loads dataset, trains CNN, and persists trained weights.
+    Loads dataset (supports single folder OR Kaggle Train/Validation split layout)
+    and trains the CNN classifier.
     """
-    import tensorflow as tf
+    import tensorflow as tf  # type: ignore
 
-    if not os.path.exists(data_dir):
+    train_split_dir = os.path.join(data_dir, "Train", "Train")
+    val_split_dir = os.path.join(data_dir, "Validation", "Validation")
+    if not os.path.isdir(train_split_dir):
+        train_split_dir = os.path.join(data_dir, "Train")
+        val_split_dir = os.path.join(data_dir, "Validation")
+
+    if os.path.isdir(train_split_dir) and os.path.isdir(val_split_dir):
+        print(f"[*] Detected Kaggle Train/Validation split dataset in '{data_dir}'...")
+        train_ds = tf.keras.utils.image_dataset_from_directory(
+            train_split_dir,
+            image_size=(128, 128),
+            batch_size=batch_size
+        )
+        val_ds = tf.keras.utils.image_dataset_from_directory(
+            val_split_dir,
+            image_size=(128, 128),
+            batch_size=batch_size
+        )
+    elif os.path.exists(data_dir):
+        print(f"[*] Loading training dataset from '{data_dir}'...")
+        train_ds = tf.keras.utils.image_dataset_from_directory(
+            data_dir,
+            validation_split=0.2,
+            subset="training",
+            seed=123,
+            image_size=(128, 128),
+            batch_size=batch_size
+        )
+        val_ds = tf.keras.utils.image_dataset_from_directory(
+            data_dir,
+            validation_split=0.2,
+            subset="validation",
+            seed=123,
+            image_size=(128, 128),
+            batch_size=batch_size
+        )
+    else:
         print(f"[WARN] Dataset directory '{data_dir}' not found.")
-        print("Please place PlantVillage dataset folders inside 'dataset/' or run generate_sample_data.py")
+        print("Place Kaggle Plant Disease Recognition Dataset (Train/Validation) or PlantVillage folders inside 'ai_module/dataset/'.")
         return
-
-    print(f"[*] Loading training dataset from '{data_dir}'...")
-    train_ds = tf.keras.utils.image_dataset_from_directory(
-        data_dir,
-        validation_split=0.2,
-        subset="training",
-        seed=123,
-        image_size=(128, 128),
-        batch_size=batch_size
-    )
-
-    val_ds = tf.keras.utils.image_dataset_from_directory(
-        data_dir,
-        validation_split=0.2,
-        subset="validation",
-        seed=123,
-        image_size=(128, 128),
-        batch_size=batch_size
-    )
 
     class_names = train_ds.class_names
     num_classes = len(class_names)

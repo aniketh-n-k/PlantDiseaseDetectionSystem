@@ -21,7 +21,7 @@ app = Flask(__name__)
 app.config["JSON_AS_ASCII"] = False
 if hasattr(app, "json"):
     try:
-        app.json.ensure_ascii = False
+        setattr(app.json, "ensure_ascii", False)
     except Exception:
         pass
 
@@ -68,7 +68,7 @@ else:
 tf_model = None
 if os.path.exists(MODEL_FILE):
     try:
-        import tensorflow as tf
+        import tensorflow as tf  # type: ignore
         print(f"[*] Loading Keras model from '{MODEL_FILE}'...")
         loaded_model = tf.keras.models.load_model(MODEL_FILE)
         model_classes = loaded_model.output_shape[-1]
@@ -461,6 +461,12 @@ AGRI_KNOWLEDGE = {
         "symptoms": "Cinnamon-brown powdery pustules on both upper and lower leaf surfaces.",
         "prevention": "Plant rust-tolerant hybrids, plant early, and maintain balanced soil potassium.",
         "management": "Apply foliar fungicides like Pyraclostrobin or Tebuconazole if rust appears before tasseling."
+    },
+    "powdery mildew": {
+        "crop": "General Crops",
+        "symptoms": "White powdery fungal patches on upper leaf surfaces, stems, and young shoots causing yellowing and premature leaf drop.",
+        "prevention": "Ensure wide plant spacing for airflow, avoid excess nitrogen, water at root level in morning, and prune shaded lower foliage.",
+        "management": "Spray Wettable Sulphur (2 g/L), Potassium Bicarbonate (5 g/L), or Hexaconazole / Neem oil at first white powdery spots."
     }
 }
 
@@ -619,6 +625,13 @@ AGRI_KNOWLEDGE_KN = {
         "symptoms": "ಎಲೆಯ ಮೇಲ್ಭಾಗ ಮತ್ತು ಕೆಳಭಾಗದಲ್ಲಿ ದಾಲ್ಚಿನ್ನಿ-ಕಂದು ಬಣ್ಣದ ಪುಡಿ ಗುಳ್ಳೆಗಳು ಕಾಣಿಸುತ್ತವೆ.",
         "prevention": "ತುಕ್ಕು ರೋಗ ನಿರೋಧಕ ಹೈಬ್ರಿಡ್ ತಳಿಗಳನ್ನು ಬೇಗನೆ ಬಿತ್ತನೆ ಮಾಡಿ ಮತ್ತು ಪೊಟ್ಯಾಶ್ ಗೊಬ್ಬರ ನೀಡಿ.",
         "management": "ತೀವ್ರವಾಗಿದ್ದರೆ ಪೈರಾಕ್ಲೋಸ್ಟ್ರೋಬಿನ್ ಅಥವಾ ಟೆಬುಕೊನಜೋಲ್ ಸಿಂಪಡಿಸಿ."
+    },
+    "powdery mildew": {
+        "title": "ಬೂದು ರೋಗ / ಬಿಳಿ ಪುಡಿ ರೋಗ (Powdery Mildew)",
+        "crop": "ಸಾಮಾನ್ಯ ಬೆಳೆಗಳು (General Crops)",
+        "symptoms": "ಎಲೆಗಳ ಮೇಲ್ಭಾಗ ಮತ್ತು ಕುಡಿಗಳ ಮೇಲೆ ಬಿಳಿ ಹಿಟ್ಟಿನಂತಹ ಪುಡಿ ಮಚ್ಚೆಗಳು ಕಾಣಿಸಿಕೊಂಡು ಎಲೆಗಳು ಹಳದಿಯಾಗಿ ಉದುರುತ್ತವೆ.",
+        "prevention": "ಗಿಡಗಳ ನಡುವೆ ಗಾಳಿಯಾಡುವ ಅಂತರವಿಡಿ, ಬೆಳಿಗ್ಗೆ ಬುಡಕ್ಕೆ ನೀರು ಹಾಯಿಸಿ ಮತ್ತು ಹೆಚ್ಚಿನ ಸಾರಜನಕ ಗೊಬ್ಬರ ತಪ್ಪಿಸಿ.",
+        "management": "ನೀರಿನಲ್ಲಿ ಕರಗುವ ಗಂಧಕ (Wettable Sulphur 2 ಗ್ರಾಂ/ಲೀಟರ್) ಅಥವಾ ಹೆಕ್ಸಾಕೊನಜೋಲ್ / ಬೇವಿನ ಎಣ್ಣೆ ಸಿಂಪಡಿಸಿ."
     }
 }
 
@@ -638,6 +651,7 @@ KANNADA_TOKEN_MAP = [
     ("ಎಲೆ ಚುಕ್ಕೆ", "leaf spot"), ("ಚುಕ್ಕೆ", "spot"), ("chukke", "spot"), ("ele", "leaf"),
     ("ಮಹಾಳಿ", "mahali"), ("ಕೊಳೆರೋಗ", "mahali"), ("ಕೊಳೆ ರೋಗ", "mahali"), ("koleroga", "mahali"), ("kole roga", "mahali"),
     ("ತುಕ್ಕು ರೋಗ", "rust"), ("ತುಕ್ಕು", "rust"), ("tukku", "rust"),
+    ("ಬೂದು ರೋಗ", "powdery mildew"), ("ಬಿಳಿ ಪುಡಿ", "powdery mildew"), ("powdery", "powdery mildew"),
     ("ಕಣ್ಣು ಚುಕ್ಕೆ", "eye spot"),
     ("ಶೀಘ್ರ ಸೊರಗು", "quick wilt"), ("ಬುಡ ಕೊಳೆ", "quick wilt"), ("ಸೊರಗು", "quick wilt"), ("soragu", "quick wilt"),
     ("ಪೊಳ್ಳು", "pollu"), ("ಆಂಥ್ರಾಕ್ನೋಸ್", "anthracnose"),
@@ -737,7 +751,8 @@ def _score_disease_candidates(search_text, explicit_crop=""):
         "potato early blight": ["papery", "tuber", "concentric", "early blight", "ring"],
         "potato late blight": ["purplish", "haulm", "mildew", "late blight", "black"],
         "pepper bell bacterial spot": ["wart", "bell", "sunscald", "bacterial spot", "greasy"],
-        "corn common rust": ["cinnamon", "pustule", "corn", "maize", "rust", "ಮೆಕ್ಕೆಜೋಳ"]
+        "corn common rust": ["cinnamon", "pustule", "corn", "maize", "rust", "ಮೆಕ್ಕೆಜೋಳ"],
+        "powdery mildew": ["powdery", "mildew", "white powder", "flour", "erysiphales", "ಬೂದು ರೋಗ", "ಬಿಳಿ ಪುಡಿ"]
     }
 
     scored = []
@@ -1127,7 +1142,7 @@ def text_to_speech():
         return resp
 
     try:
-        from gtts import gTTS
+        from gtts import gTTS  # type: ignore
         mp3_buffer = io.BytesIO()
         tts = gTTS(text=clean_text, lang=lang, tld="co.in", slow=False)
         tts.write_to_fp(mp3_buffer)
