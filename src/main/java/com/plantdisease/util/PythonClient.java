@@ -267,7 +267,7 @@ public class PythonClient {
             connection.setDoOutput(true);
             connection.setRequestMethod("POST");
             connection.setConnectTimeout(4000);
-            connection.setReadTimeout(10000);
+            connection.setReadTimeout(30000);
             connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
 
             String payload = "{\"message\":\"" + escapeJson(message) + "\","

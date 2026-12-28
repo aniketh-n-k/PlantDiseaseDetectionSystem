@@ -14,8 +14,9 @@ ai_module/*.keras
 src/main/webapp/uploads/
 database/cloud_import.sql
 
-# Local Windows helper scripts & logs
+# Local Windows helper scripts, notebooks & logs
 start-public-website.ps1
+*.ipynb
 *.log
 .DS_Store
 Thumbs.db
